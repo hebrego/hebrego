@@ -1,4 +1,4 @@
-# Hi, I'm Héctor Breton 👋
+# Hi, I'm Hector Breton 👋
 
 ## Computer Engineer • AI & Automation Architect • Digital Systems Developer
 
