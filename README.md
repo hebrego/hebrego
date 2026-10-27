@@ -90,6 +90,20 @@ Creating management systems, automation tools, and experimental distributed work
 
 ---
 
+## 📊 GitHub Statistics
+
+<div align="center">
+
+  <img src="https://github-stats-extended.vercel.app/api?username=hebrego&show_icons=true&include_all_commits=true&theme=github_dark" alt="GitHub activity statistics" />
+
+  <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=hebrego&layout=compact&langs_count=10&size_weight=0.5&count_weight=0.5&theme=github_dark" alt="Most used programming languages across non-fork repositories" />
+
+</div>
+
+*Language statistics cover repositories I own and exclude forks. Private repository statistics require separate authorization through GitHub Stats Extended.*
+
+---
+
 ## 🌎 Languages
 
 * Spanish 🇲🇽 (native)
