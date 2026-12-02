@@ -2,6 +2,13 @@ name: Refresh profile cards
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '27 15 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/profile-cards.yml'
+      - '.github/profile-cards/build.py'
 
 permissions:
   contents: read
