@@ -94,15 +94,15 @@ Creating management systems, automation tools, and experimental distributed work
 
 <div align="center">
 
-  <img src="https://github-stats-extended.vercel.app/api?username=hebrego&show_icons=true&include_all_commits=true&theme=great-gatsby" alt="GitHub activity statistics" />
+  <img src="https://hebrego.github.io/hebrego/stats.svg" alt="GitHub activity statistics" />
 
-  <a href="https://github-stats-extended.vercel.app/api/top-langs?username=hebrego&langs_count=10&theme=great-gatsby">
-    <img src="https://github-stats-extended.vercel.app/api/top-langs?username=hebrego&langs_count=10&theme=great-gatsby" alt="Most used programming languages" />
+  <a href="https://hebrego.github.io/hebrego/languages.svg">
+    <img src="https://hebrego.github.io/hebrego/languages.svg" alt="Most used programming languages" />
   </a>
 
 </div>
 
-*Language statistics reflect my own non-fork repositories.*
+*Language percentages are based on eligible file sizes on the default branches of my public and private repositories, including forks.*
 
 ---
 
