@@ -102,8 +102,6 @@ Creating management systems, automation tools, and experimental distributed work
 
 </div>
 
-*Language percentages are based on eligible file sizes on the default branches of my public and private repositories, including forks.*
-
 ---
 
 ## 🌎 Languages
