@@ -1,7 +1,7 @@
 """Build public SVG cards without writing any repository data or credentials.
 
-The languages card visits only repos owned by TARGET, including forks (forks
-can repeat upstream bytes). It classifies default-branch tracked file names
+The languages card visits only non-fork repos owned by TARGET, both public
+and private. It classifies default-branch tracked file names
 with a pinned Linguist dictionary; it never retrieves private file contents.
 The Stats Extended score uses the same metrics, formula and grade cutoffs.
 """
@@ -154,6 +154,8 @@ def language_sizes(token, repos, defs):
     maps = file_maps(defs)
     tally = collections.Counter()
     for r in repos:
+        if r["fork"]:
+            continue
         base = "/repos/" + r["full_name"]
         # The default branch name is immutable for this run's tree fetch once
         # resolved to its SHA. Empty repositories have no commit to inspect.
@@ -256,7 +258,8 @@ def svg(path, title, height, content):
 
 def lang_card(path, counts, defs, stamp):
     title = "Most used languages"
-    body = [txt(23, 36, title, 20, ACCENT, 700), txt(23, 57, "Public + private repositories · by file size", 12, DIM)]
+    body = [txt(23, 36, title, 20, ACCENT, 700),
+            txt(23, 57, "Non-forked repositories · by file size", 12, DIM)]
     picks = sorted(((k, v) for k, v in counts.items() if v > 0), key=lambda i: (-i[1], i[0]))[:10]
     total = sum(counts.values())
     def color(lang):
@@ -278,25 +281,21 @@ def lang_card(path, counts, defs, stamp):
                      txt(x+16, y, name if len(name) <= 19 else name[:18] + "…", 12),
                      txt(x+190, y, f"{100*amount/total:.2f}%", 12, DIM, 400, "end")]
     end = max(136, 120 + ((len(picks)+1)//2-1)*24 + 23)
-    if total:
-        watch = "Go: %.2f%%   ·   Rust: %.2f%%" % (
-            100 * counts.get("Go", 0) / total, 100 * counts.get("Rust", 0) / total)
-        body.append(txt(23, end, watch, 12, ACCENT, 600))
-        end += 19
-    body.append(txt(23, end, f"Updated {stamp} UTC", 11, DIM))
+    body.append(txt(23, end, f"Public + private repositories · Updated {stamp} UTC", 11, DIM))
     svg(path, title, end+17, body)
 
 
 def stats_card(path, values, stamp):
     value, letter = score(*values)
+    display_score = 100 - value
     title = "GitHub statistics"
     content = [txt(23, 37, title, 20, ACCENT, 700),
                '<circle cx="354" cy="126" r="48" fill="none" stroke="#594729" stroke-width="6"/>',
                '<circle cx="354" cy="126" r="48" fill="none" stroke="#ffcf57" stroke-width="6" '
-               f'pathLength="100" stroke-dasharray="{100-value:.2f} 100" stroke-linecap="round" '
+               f'pathLength="100" stroke-dasharray="{display_score:.2f} 100" stroke-linecap="round" '
                'transform="rotate(-90 354 126)"/>',
                txt(354, 136, letter, 30, ACCENT, 750, "middle"),
-               txt(354, 196, f"{value:.3f} / 100", 13, DIM, 500, "middle")]
+               txt(354, 196, f"{display_score:.3f} / 100", 13, DIM, 500, "middle")]
     for i, (name, amount) in enumerate(zip(("Commits", "Pull requests", "Issues", "PR reviews", "Stars earned", "Followers"), values)):
         content += [txt(23, 69+25*i, name, 14), txt(248, 69+25*i, f"{amount:,}", 14, INK, 650, "end")]
     content.append(txt(23, 227, f"Updated {stamp} UTC · Stats Extended scoring", 11, DIM))
@@ -318,12 +317,35 @@ def self_test():
         assert classify(name, True, maps, None) is None
     assert classify("main.Go", False, maps, None) == "Go"
     assert classify("lib.rs", False, maps, None) == "Rust"
+    # Public and private originals count; a fork must not even be fetched.
+    from unittest.mock import patch
+    repos = [
+        {"full_name": "hebrego/public", "fork": False, "private": False,
+         "default_branch": "main", "language": "Go"},
+        {"full_name": "hebrego/private", "fork": False, "private": True,
+         "default_branch": "main", "language": "Rust"},
+        {"full_name": "hebrego/fork", "fork": True, "private": False,
+         "default_branch": "main", "language": "Go"},
+    ]
+    heads = [{"commit": {"tree": {"sha": "tree"}}}]
+    files = [[{"mode": "100644", "path": "main.go", "size": 32}],
+             [{"mode": "100644", "path": "lib.rs", "size": 68}]]
+    with patch(__name__ + ".api", return_value=heads) as fetch, \
+         patch(__name__ + ".blobs", side_effect=files):
+        assert language_sizes("offline", repos, fake) == {"Go": 32, "Rust": 68}
+        assert [call.args[1] for call in fetch.call_args_list] == [
+            "/repos/hebrego/public/commits", "/repos/hebrego/private/commits"]
     with tempfile.TemporaryDirectory() as tmp:
         l, s = Path(tmp)/"l.svg", Path(tmp)/"s.svg"
         lang_card(l, {"Go":32,"Rust":68}, fake, "2026-12-02")
         stats_card(s, (196,22,0,0,1,48), "2026-12-02")
         assert "32.00%" in l.read_text(encoding="utf-8") and "68.00%" in l.read_text(encoding="utf-8")
-        assert "83.761" in s.read_text(encoding="utf-8")
+        card = l.read_text(encoding="utf-8")
+        assert "Non-forked repositories" in card and "Public + private repositories" in card
+        assert "Go:" not in card and "Rust:" not in card
+        stats = s.read_text(encoding="utf-8")
+        assert "16.239 / 100" in stats and ">C+</text>" in stats
+        assert 'stroke-dasharray="16.24 100"' in stats
         for path in (l,s):
             assert len(ET.parse(path).getroot()) == 3
     print("Profile cards self-test passed: exclusions, weights, thresholds and SVG output.")
